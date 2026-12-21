@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Center Cooling Calculator</title>
+<style>
+body{font-family:Arial;background:#eef2f6;padding:20px}
+main{max-width:500px;margin:auto;background:white;padding:24px;border-radius:16px}
+label{display:block;margin-top:15px}
+input,button{box-sizing:border-box;width:100%;padding:12px;margin-top:6px;border-radius:8px;border:1px solid #ccc}
+button{background:#1769aa;color:white;cursor:pointer;margin-top:20px}
+#result{background:#edf6ff;padding:16px;margin-top:20px;border-radius:8px;line-height:1.8}
+</style>
+</head>
+<body>
+<main>
+<h2>Data Center Cooling Calculator</h2>
+<form id="calculator">
+<label>IT Load (kW)</label>
+<input id="it" type="number" min="0.01" step="any" value="100" required>
+<label>Additional Room Heat Load (kW)</label>
+<input id="extra" type="number" min="0" step="any" value="10" required>
+<label>Air Temperature Difference (°C)</label>
+<input id="air" type="number" min="0.1" step="any" value="12" required>
+<label>Chilled Water Temperature Difference (°C)</label>
+<input id="water" type="number" min="0.1" step="any" value="5" required>
+<label>Total Facility Power (kW)</label>
+<input id="facility" type="number" min="0.01" step="any" value="150" required>
+<button type="submit">Calculate</button>
+</form>
+<div id="result">Results will appear here.</div>
+<p>Preliminary engineering estimates only. Not for final equipment sizing.</p>
+</main>
+<script>
+document.getElementById('calculator').onsubmit = function(e) {
+e.preventDefault();
+const v = id => Number(document.getElementById(id).value);
+const it = v('it');
+const q = it + v('extra');
+const f = v('facility');
+const result = document.getElementById('result');
+if(f < it){
+result.textContent = 'Facility power cannot be lower than IT load.';
+return;
+}
+result.innerHTML =
+'Cooling Load: ' + q.toFixed(2) + ' kW<br>' +
+'Cooling Capacity: ' + (q/3.517).toFixed(2) + ' TR<br>' +
+'Airflow: ' + (q/(1.2*1.005*v('air'))*3600).toFixed(2) + ' m³/h<br>' +
+'Water Flow: ' + (q/(4.186*v('water'))*3.6).toFixed(2) + ' m³/h<br>' +
+'Instantaneous PUE Estimate: ' + (f/it).toFixed(2);
+};
+</script>
+</body>
+</html>
